@@ -63,10 +63,6 @@ func CreateApprove(projectId, workflowId string) {
 		newLog.Errorf("get user phone failed err: %v", err)
 		return
 	}
-	if user.Phone == "" {
-		newLog.Error("create user phone is empty")
-		return
-	}
 	if workflow.CurrentStep() == nil {
 		newLog.Infof("workflow %v has no current step, no need to create approve instance", workflow.WorkflowId)
 	}
@@ -109,6 +105,10 @@ func CreateApprove(projectId, workflowId string) {
 
 		switch im.Type {
 		case model.ImTypeDingTalk:
+			if user.Phone == "" {
+				newLog.Error("create user phone is empty")
+				continue
+			}
 			if err := CreateDingdingAuditInst(context.TODO(), im, workflow, assignUsers, workflowUrl); err != nil {
 				newLog.Errorf("create dingding audit instance error: %v", err)
 				continue
