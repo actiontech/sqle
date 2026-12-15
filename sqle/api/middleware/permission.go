@@ -13,7 +13,7 @@ import (
 func OpGlobalAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -32,7 +32,7 @@ func OpGlobalAllowed() echo.MiddlewareFunc {
 func OpProjectAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -59,7 +59,7 @@ func OpProjectAllowed() echo.MiddlewareFunc {
 func ViewGlobalAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -78,7 +78,7 @@ func ViewGlobalAllowed() echo.MiddlewareFunc {
 func ViewProjectAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -104,7 +104,7 @@ func ViewProjectAllowed() echo.MiddlewareFunc {
 func ProjectAdminUserAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -127,7 +127,7 @@ func ProjectAdminUserAllowed() echo.MiddlewareFunc {
 func ProjectMemberOpAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
@@ -150,7 +150,7 @@ func ProjectMemberOpAllowed() echo.MiddlewareFunc {
 func ProjectMemberViewAllowed() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			uid, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+			uid, err := dmsJWT.GetUserUidStrFromContext(c)
 			if err != nil {
 				return echo.NewHTTPError(http.StatusForbidden)
 			}
