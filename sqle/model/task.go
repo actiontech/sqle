@@ -148,6 +148,8 @@ const (
 	SQLNotExecutedReason = "前序 SQL 上线失败，本条 SQL 未执行"
 	// OnlineFailReasonFallback 无具体原因时的兜底文案（不得覆盖已有业务错误）
 	OnlineFailReasonFallback = "上线失败，暂未获取到具体原因，请联系管理员查看服务日志"
+	// AuditFileMissingReason 文件模式无可执行审核文件时的固定业务文案（落库中文原文）
+	AuditFileMissingReason = "审核文件已清理，无法按文件执行"
 )
 
 // LocalizeFixedFailReason 将已知固定失败文案按请求语言本地化；其它业务/驱动原文原样返回。
@@ -157,6 +159,8 @@ func LocalizeFixedFailReason(ctx context.Context, reason string) string {
 		return locale.Bundle.LocalizeMsgByCtx(ctx, locale.SQLNotExecutedReason)
 	case OnlineFailReasonFallback:
 		return locale.Bundle.LocalizeMsgByCtx(ctx, locale.OnlineFailReasonFallback)
+	case AuditFileMissingReason:
+		return locale.Bundle.LocalizeMsgByCtx(ctx, locale.AuditFileMissingReason)
 	default:
 		return reason
 	}

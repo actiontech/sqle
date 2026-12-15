@@ -57,6 +57,7 @@ var (
 
 	SQLNotExecutedReason       = &i18n.Message{ID: "SQLNotExecutedReason", Other: "前序 SQL 上线失败，本条 SQL 未执行"}
 	OnlineFailReasonFallback   = &i18n.Message{ID: "OnlineFailReasonFallback", Other: "上线失败，暂未获取到具体原因，请联系管理员查看服务日志"}
+	AuditFileMissingReason     = &i18n.Message{ID: "AuditFileMissingReason", Other: "审核文件已清理，无法按文件执行"}
 
 	AIHubNoData                    = &i18n.Message{ID: "AIHubNoData", Other: "暂无数据"}
 	AIHubHighRiskEliminationRate   = &i18n.Message{ID: "AIHubHighRiskEliminationRate", Other: "高危风险消除率 %.0f%%"}
