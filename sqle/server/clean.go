@@ -154,7 +154,7 @@ func (j *CleanJobForAllNodes) CleanUpExpiredFiles(entry *logrus.Entry) {
 		entry.Errorf("get expired file with no workflow error: %v", err)
 		return
 	}
-	// get expired file (expired time 7*24h) in this machine
+	// get expired file (expired time 30*24h) in this machine
 	expiredFiles, err := s.GetExpiredFile()
 	if err != nil {
 		entry.Errorf("get expired files error: %v", err)

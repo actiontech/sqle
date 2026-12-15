@@ -706,6 +706,7 @@ func (a *action) execSqlFileMode() error {
 	if err != nil {
 		return err
 	}
+	pendingBefore := countInitializedExecuteSQLs(a.task.ExecuteSQLs)
 	sqlsInFile := groupSqlsByFile(a.task.ExecuteSQLs)
 	// execute sqls in the order of files
 	for _, file := range files {
@@ -721,7 +722,48 @@ func (a *action) execSqlFileMode() error {
 			return err
 		}
 	}
+	// 文件缺失假成功防护：仍有待执行 SQL 且本轮无一离开「准备执行」→ 上线失败
+	if err = a.failSqlFileModeWhenNoProgress(pendingBefore); err != nil {
+		return err
+	}
 	return nil
+}
+
+func countInitializedExecuteSQLs(sqls []*model.ExecuteSQL) int {
+	n := 0
+	for _, sql := range sqls {
+		if sql.ExecStatus == model.SQLExecuteStatusInitialized || sql.ExecStatus == "" {
+			n++
+		}
+	}
+	return n
+}
+
+// failSqlFileModeWhenNoProgress 在 sql_file 模式本轮零进展时持久化可读失败原因并返回 error，
+// 避免 audit_files 空跑被当成执行成功。
+func (a *action) failSqlFileModeWhenNoProgress(pendingBefore int) error {
+	if pendingBefore <= 0 || a.task == nil {
+		return nil
+	}
+	var firstPending *model.ExecuteSQL
+	stillPending := 0
+	for _, sql := range a.task.ExecuteSQLs {
+		if sql.ExecStatus == model.SQLExecuteStatusInitialized || sql.ExecStatus == "" {
+			stillPending++
+			if firstPending == nil {
+				firstPending = sql
+			}
+		}
+	}
+	if stillPending != pendingBefore || firstPending == nil {
+		return nil
+	}
+	reason := model.AuditFileMissingReason
+	if persistErr := a.persistOnlineFailure(firstPending, model.OnlineFailStagePreCheck, reason); persistErr != nil {
+		a.entry.Errorf("persist online failure after audit file missing, task=%v err=%v", a.task.ID, persistErr)
+		return persistErr
+	}
+	return fmt.Errorf("%s", reason)
 }
 
 func getFilesSortByExecOrder(taskId string) ([]*model.AuditFile, error) {

@@ -88,12 +88,12 @@ func (s *Storage) GetExpiredFileWithNoWorkflow() ([]AuditFile, error) {
 	return auditFiles, errors.New(errors.ConnectStorageError, err)
 }
 
-// expired time 7*24hour
+// expired time 30*24hour
 func (s *Storage) GetExpiredFile() ([]AuditFile, error) {
 	auditFiles := []AuditFile{}
 	err := s.db.Model(&AuditFile{}).
 		Where("audit_files.file_host = ?", config.GetOptions().SqleOptions.ReportHost). // 删除本机文件
-		Where("audit_files.created_at < ?", time.Now().Add(-7*24*time.Hour)).           // 减少提交前文件就被删除的几率
+		Where("audit_files.created_at < ?", time.Now().Add(-30*24*time.Hour)).          // 减少提交前文件就被删除的几率
 		Find(&auditFiles).Error
 	if len(auditFiles) == 0 {
 		return nil, nil
