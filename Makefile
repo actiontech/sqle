@@ -84,7 +84,7 @@ endif
 DOCKER_REGISTRY ?= 10.186.18.20
 
 ## Dynamic Parameter
-GOLANGCI_LINT_IMAGE ?=golangci/golangci-lint:v1.64.8-alpine
+GOLANGCI_LINT_IMAGE ?=golangci/golangci-lint:v2.9.0-alpine
 SCSPELL_IMAGE ?=gerrywastaken/scspell
 GO_COMPILER_IMAGE ?= reg.actiontech.com/actiontech-dev/dms/golang:1.26.12-bullseye-cross
 RPM_BUILD_IMAGE ?= rpmbuild/centos7
