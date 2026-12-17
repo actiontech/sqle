@@ -65,6 +65,7 @@ require (
 require (
 	github.com/360EntSecGroup-Skylar/excelize v1.4.1
 	github.com/aliyun/credentials-go v1.1.2
+	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/hashicorp/go-version v1.7.0
 	github.com/huaweicloud/huaweicloud-sdk-go-v3 v0.1.69
 	github.com/labstack/echo-jwt/v4 v4.1.0
@@ -113,7 +114,6 @@ require (
 	github.com/go-openapi/strfmt v0.21.7 // indirect
 	github.com/go-openapi/swag v0.19.15 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
-	github.com/golang-jwt/jwt/v4 v4.5.0 // indirect
 	github.com/golang-sql/civil v0.0.0-20190719163853-cb61b32ac6fe // indirect
 	github.com/golang/groupcache v0.0.0-20210331224755-41bb18bfe9da // indirect
 	github.com/google/pprof v0.0.0-20210226084205-cbba55b83ad5 // indirect
