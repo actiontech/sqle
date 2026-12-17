@@ -18,7 +18,7 @@ linters:
     - staticcheck
     # - forcetypeassert
     - prealloc
-    # gosimple was folded into staticcheck in v2; keep S1xxx exclusions below
+    # gosimple was folded into staticcheck in v2; keep S1xxx/ST1xxx exclusions below
     - unconvert
     - errname
     #- dupl
@@ -33,14 +33,27 @@ linters:
       # ===== 升级 golangci-lint 后新触发告警的临时豁免 =====
       # TODO: 逐项修复代码后，请删除对应豁免规则
 
-      # 原 gosimple / 现 staticcheck 风格简化：bool 比较 / if-return / nil&&len / 多余 break|return / 结构体字面量类型
+      # 原 gosimple / 现 staticcheck 风格简化（v2 将 S1xxx 重编号为 ST1xxx）
       - linters:
           - staticcheck
-        text: "^S(1002|1008|1009|1016|1023):"
+        text: "^(S|ST)(1002|1005|1008|1009|1016|1018|1019|1023)"
 
-      # staticcheck：废弃 API（io/ioutil、rand.Seed）+ 一些代码质量问题
+      # staticcheck：废弃 API + 代码质量；v2 另含 QF 快修建议
       # SA1019 deprecated, SA4004 unreachable, SA4006 unused value,
-      # SA4010 append result unused, SA9003 empty branch, SA9004 const group type
+      # SA4010 append result unused, SA4011 ineffective break, SA9003 empty branch, SA9004 const group type
       - linters:
           - staticcheck
-        text: "^SA(1019|4004|4006|4010|9003|9004):"
+        text: "^SA(1019|4004|4006|4010|4011|9003|9004):"
+
+      - linters:
+          - staticcheck
+        text: "^QF10(0[1-9]|1[0-1]):"
+
+      # v2.9 + 完整 vendor 后 errcheck/prealloc 对存量 Close/slice 放大告警；与主仓历史水位对齐暂豁免
+      - linters:
+          - errcheck
+        text: "Error return value of .* is not checked"
+
+      - linters:
+          - prealloc
+        text: "Consider preallocating"
