@@ -109,11 +109,15 @@ func ApproveWorkflowV2(c echo.Context) error {
 		return controller.JSONBaseErrorReq(c, err)
 	}
 
-	go im.UpdateApprove(workflow.WorkflowId, user, model.ApproveStatusAgree, "")
-
-	if nextStep != nil {
-		go im.CreateApprove(string(workflow.ProjectId), workflow.WorkflowId)
-	}
+	// 代批与下一步建单必须同 goroutine 串行：先结案当前飞书单，再按需建新单，避免并行抢最新一条
+	projectId := string(workflow.ProjectId)
+	needCreateNext := nextStep != nil
+	go func() {
+		im.UpdateApprove(workflowId, user, model.ApproveStatusAgree, "")
+		if needCreateNext {
+			im.CreateApprove(projectId, workflowId)
+		}
+	}()
 
 	return c.JSON(http.StatusOK, controller.NewBaseReq(nil))
 }
@@ -1002,8 +1006,6 @@ func ExecuteTasksOnWorkflowV2(c echo.Context) error {
 	if err != nil {
 		return controller.JSONBaseErrorReq(c, err)
 	}
-
-	im.UpdateApprove(workflow.WorkflowId, user, model.ApproveStatusAgree, "")
 
 	return c.JSON(http.StatusOK, controller.NewBaseReq(nil))
 }

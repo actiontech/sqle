@@ -135,6 +135,9 @@ func (f FeishuClient) GetFeishuUserIdList(users []*model.User, userType string) 
 			break
 		}
 	}
+	if len(emails) == 0 && len(mobiles) == 0 {
+		return []string{}, nil
+	}
 
 	feishuUserMap, err := f.GetUsersByEmailOrMobileWithLimitation(emails, mobiles, userType)
 	if err != nil {
