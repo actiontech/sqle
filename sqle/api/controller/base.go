@@ -11,7 +11,7 @@ import (
 	"github.com/actiontech/sqle/sqle/model"
 
 	dmsJWT "github.com/actiontech/dms/pkg/dms-common/api/jwt"
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v4"
 	"github.com/labstack/echo/v4"
 )
 
@@ -72,7 +72,7 @@ func GetUserName(c echo.Context) string {
 }
 
 func GetUserID(c echo.Context) string {
-	uidStr, err := dmsJWT.GetUserUidStrFromContextWithOldJwt(c)
+	uidStr, err := dmsJWT.GetUserUidStrFromContext(c)
 	if err != nil {
 		return ""
 	}

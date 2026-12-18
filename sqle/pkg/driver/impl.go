@@ -14,7 +14,6 @@ import (
 	hclog "github.com/hashicorp/go-hclog"
 
 	"github.com/pkg/errors"
-	"vitess.io/vitess/go/vt/sqlparser"
 )
 
 type DriverImpl struct {
@@ -204,23 +203,21 @@ func (p *DriverImpl) Query(ctx context.Context, query string, conf *driverV2.Que
 }
 
 func (p *DriverImpl) Parse(ctx context.Context, sql string) ([]driverV2.Node, error) {
-	sqls, err := sqlparser.SplitStatementToPieces(sql)
+	stmts, err := util.ParseSql(sql)
 	if err != nil {
 		return nil, errors.Wrap(err, "split sql")
 	}
-	if err != nil {
-		return nil, errors.Wrapf(err, "split sql %s error", sql)
-	}
 
-	nodes := make([]driverV2.Node, 0, len(sqls))
-	for _, sql := range sqls {
-		fp, err := util.Fingerprint(sql, true)
+	nodes := make([]driverV2.Node, 0, len(stmts))
+	for _, stmt := range stmts {
+		sqlText := stmt.Text()
+		fp, err := util.Fingerprint(sqlText, true)
 		if err != nil {
-			return nil, errors.Wrapf(err, "fingerprint of sql: %s", sql)
+			return nil, errors.Wrapf(err, "fingerprint of sql: %s", sqlText)
 		}
 		n := driverV2.Node{
-			Text:        sql,
-			Type:        classifySQL(sql),
+			Text:        sqlText,
+			Type:        classifySQL(sqlText),
 			Fingerprint: fp,
 		}
 		nodes = append(nodes, n)

@@ -10,9 +10,12 @@ import (
 	dmsCommonJwt "github.com/actiontech/dms/pkg/dms-common/api/jwt"
 	"github.com/actiontech/sqle/sqle/model"
 	"github.com/actiontech/sqle/sqle/utils"
+	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
 )
+
+// JWT auth scheme previously provided by echo/v4 middleware.DefaultJWTConfig.AuthScheme.
+const jwtAuthScheme = "Bearer"
 
 // JWTTokenAdapter is a `echo` middleware,　by rewriting the header, the jwt token support header
 // "Authorization: {token}" and "Authorization: Bearer {token}".
@@ -20,9 +23,9 @@ func JWTTokenAdapter() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
 			auth := c.Request().Header.Get(echo.HeaderAuthorization)
-			if auth != "" && !strings.HasPrefix(auth, middleware.DefaultJWTConfig.AuthScheme) {
+			if auth != "" && !strings.HasPrefix(auth, jwtAuthScheme) {
 				c.Request().Header.Set(echo.HeaderAuthorization,
-					fmt.Sprintf("%s %s", middleware.DefaultJWTConfig.AuthScheme, auth))
+					fmt.Sprintf("%s %s", jwtAuthScheme, auth))
 			}
 			// sqle-token为空时，可能是cookie过期被清理了，希望返回的错误是http.StatusUnauthorized
 			// 但sqle-token为空时jwt返回的错误是http.StatusBadRequest
@@ -36,10 +39,10 @@ func JWTTokenAdapter() echo.MiddlewareFunc {
 }
 
 func JWTWithConfig(key interface{}) echo.MiddlewareFunc {
-	c := middleware.DefaultJWTConfig
-	c.SigningKey = key
-	c.TokenLookup = "cookie:dms-token,header:Authorization" // tell the middleware where to get token: from cookie and header
-	return middleware.JWTWithConfig(c)
+	return echojwt.WithConfig(echojwt.Config{
+		SigningKey:  key,
+		TokenLookup: "cookie:dms-token,header:Authorization:Bearer ", // tell the middleware where to get token: from cookie and header
+	})
 }
 
 var errAuditPlanMisMatch = errors.New("audit plan don't match the token or audit plan not found")
