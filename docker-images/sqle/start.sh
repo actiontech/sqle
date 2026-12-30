@@ -54,6 +54,18 @@ resolve_sqle_log_output() {
     fi
 }
 
+check_dms_alive() {
+    if ! kill -0 "${DMS_PID}" 2>/dev/null; then
+        wait "${DMS_PID}"
+        local exit_code=$?
+        if [ "${exit_code}" -eq 0 ]; then
+            exit_code=1
+        fi
+        echo "dms process exited prematurely with status ${exit_code}" >&2
+        exit "${exit_code}"
+    fi
+}
+
 echo "start sqle server..."
 cd ${SQLE_BASE}
 # 启动dms
@@ -62,9 +74,12 @@ if is_stdout_mode "${DMS_LOG_OUTPUT:-}"; then
 else
     ./bin/dms -conf ${CONF} >> std_dms.log 2>&1 &
 fi
+DMS_PID=$!
 sleep 3
 # 检查dms进程是否存在
+check_dms_alive
 while ! pgrep -x "dms" > /dev/null; do
+    check_dms_alive
     sleep 1
 done
 # 启动sqle
