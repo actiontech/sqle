@@ -31,14 +31,60 @@ else
     echo -e "\n # sqle-init; DO NOT EDIT" >> ${CONF}
 fi
 
+trim_whitespace() {
+    local val="$1"
+    val="${val#"${val%%[![:space:]]*}"}"
+    val="${val%"${val##*[![:space:]]}"}"
+    printf '%s' "${val}"
+}
+
+is_stdout_mode() {
+    local mode
+    mode="$(trim_whitespace "$1" | tr '[:upper:]' '[:lower:]')"
+    [ "${mode}" = "stdout" ] || [ "${mode}" = "both" ]
+}
+
+resolve_sqle_log_output() {
+    local sqle_mode
+    sqle_mode="$(trim_whitespace "${SQLE_LOG_OUTPUT:-}")"
+    if [ -n "${sqle_mode}" ]; then
+        printf '%s' "${sqle_mode}"
+    else
+        trim_whitespace "${DMS_LOG_OUTPUT:-}"
+    fi
+}
+
+check_dms_alive() {
+    if ! kill -0 "${DMS_PID}" 2>/dev/null; then
+        wait "${DMS_PID}"
+        local exit_code=$?
+        if [ "${exit_code}" -eq 0 ]; then
+            exit_code=1
+        fi
+        echo "dms process exited prematurely with status ${exit_code}" >&2
+        exit "${exit_code}"
+    fi
+}
+
 echo "start sqle server..."
 cd ${SQLE_BASE}
 # 启动dms
-./bin/dms -conf ${CONF}  >> std_dms.log 2>&1  &
+if is_stdout_mode "${DMS_LOG_OUTPUT:-}"; then
+    ./bin/dms -conf ${CONF} &
+else
+    ./bin/dms -conf ${CONF} >> std_dms.log 2>&1 &
+fi
+DMS_PID=$!
 sleep 3
 # 检查dms进程是否存在
+check_dms_alive
 while ! pgrep -x "dms" > /dev/null; do
+    check_dms_alive
     sleep 1
 done
 # 启动sqle
-./bin/sqled --config ${CONF} >> std.log 2>&1
+if is_stdout_mode "$(resolve_sqle_log_output)"; then
+    exec ./bin/sqled --config ${CONF}
+else
+    ./bin/sqled --config ${CONF} >> std.log 2>&1
+fi

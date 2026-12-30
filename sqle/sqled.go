@@ -23,6 +23,7 @@ import (
 	"github.com/actiontech/sqle/sqle/server/cluster"
 
 	"github.com/facebookgo/grace/gracenet"
+	"github.com/sirupsen/logrus"
 )
 
 //go:embed docs/swagger.yaml
@@ -31,7 +32,12 @@ var sqleSwaggerYaml []byte
 func Run(options *config.SqleOptions) error {
 	// init logger
 	sqleCnf := options.Service
-	log.InitLogger(sqleCnf.LogPath, sqleCnf.LogMaxSizeMB, sqleCnf.LogMaxBackupNumber, sqleCnf.DebugLog)
+	if err := log.InitLoggerWithOutput(sqleCnf.LogPath, sqleCnf.LogMaxSizeMB, sqleCnf.LogMaxBackupNumber, sqleCnf.LogOutput); err != nil {
+		return err
+	}
+	if sqleCnf.DebugLog {
+		log.Logger().SetLevel(logrus.DebugLevel)
+	}
 	defer log.ExitLogger()
 
 	log.Logger().Infoln("starting sqled server")

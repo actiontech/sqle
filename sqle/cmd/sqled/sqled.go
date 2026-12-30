@@ -26,6 +26,7 @@ var pidFile string
 var debug bool
 var autoMigrateTable bool
 var logPath = "./logs"
+var logOutput string
 var logMaxSizeMB int
 var logMaxBackupNumber int
 var httpsEnable bool
@@ -62,6 +63,7 @@ func main() {
 	rootCmd.Flags().BoolVarP(&autoMigrateTable, "auto-migrate-table", "", false, "auto migrate table if table model has changed")
 	rootCmd.Flags().IntVarP(&logMaxSizeMB, "log-max-size-mb", "", 1024, "log max size (MB)")
 	rootCmd.Flags().IntVarP(&logMaxBackupNumber, "log-max-backup-number", "", 2, "log max backup number")
+	rootCmd.Flags().StringVarP(&logOutput, "log-output", "", "", "log output mode: file, stdout, both")
 	rootCmd.Flags().BoolVarP(&httpsEnable, "enable-https", "", false, "enable https")
 	rootCmd.Flags().StringVarP(&certFilePath, "cert-file-path", "", "", "https cert file path")
 	rootCmd.Flags().StringVarP(&keyFilePath, "key-file-path", "", "", "https key file path")
@@ -81,6 +83,9 @@ func run(cmd *cobra.Command, _ []string) error {
 	if configPath != "" {
 		config.ParseConfigFile(configPath)
 		cfg = config.GetOptions()
+		if cmd.Flags().Changed("log-output") {
+			cfg.SqleOptions.Service.LogOutput = logOutput
+		}
 	} else {
 		mysqlPass, err := utils.DecodeString(mysqlPass)
 		if err != nil {
@@ -100,6 +105,7 @@ func run(cmd *cobra.Command, _ []string) error {
 					AutoMigrateTable:   autoMigrateTable,
 					DebugLog:           debug,
 					LogPath:            logPath,
+					LogOutput:          logOutput,
 					LogMaxSizeMB:       logMaxSizeMB,
 					LogMaxBackupNumber: logMaxBackupNumber,
 					PluginPath:         pluginPath,
