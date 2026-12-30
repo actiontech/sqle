@@ -3,7 +3,9 @@ package api
 import (
 	"crypto/tls"
 	"fmt"
+	"io"
 	"net/http"
+	"os"
 
 	"github.com/actiontech/dms/pkg/dms-common/api/accesstoken"
 	dmsV1 "github.com/actiontech/dms/pkg/dms-common/api/dms/v1"
@@ -84,11 +86,22 @@ func StartApi(net *gracenet.Net, exitChan chan struct{}, config *config.SqleOpti
 	defer close(exitChan)
 
 	e := echo.New()
-	output := log.NewRotateFile(config.Service.LogPath, "/api.log", config.Service.LogMaxSizeMB /*MB*/, config.Service.LogMaxBackupNumber)
-	defer output.Close()
+	var apiLogOutput io.Writer = os.Stdout
+	mode, modeErr := log.ResolveLogOutput(config.Service.LogOutput)
+	if modeErr != nil {
+		log.Logger().Errorf("resolve api log output failed, fallback to stdout: %v", modeErr)
+	} else {
+		output, outputErr := log.NewLogOutput(mode, config.Service.LogPath, "/api.log", config.Service.LogMaxSizeMB /*MB*/, config.Service.LogMaxBackupNumber)
+		if outputErr != nil {
+			log.Logger().Errorf("init api log output failed, fallback to stdout: %v", outputErr)
+		} else {
+			apiLogOutput = output
+			defer output.Close()
+		}
+	}
 
 	e.Use(middleware.LoggerWithConfig(middleware.LoggerConfig{
-		Output: output,
+		Output: apiLogOutput,
 	}))
 	e.HideBanner = true
 	e.HidePort = true
